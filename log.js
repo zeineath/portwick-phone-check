@@ -8,4 +8,4 @@ export const note=(k,v={})=>change(l=>{l.log.push([Math.round((Date.now()-l.born
 export const did=k=>getLog().log.some(e=>e[1]===k);
 export const zoom=()=>Math.round(100*screen.width/innerWidth);
 export function insets(){const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.append(d);const c=getComputedStyle(d),r=['Top','Right','Bottom','Left'].map(s=>parseFloat(c['padding'+s]));d.remove();return r}
-let lock;export async function awake(){try{lock=await navigator.wakeLock.request('screen');return true}catch(e){return String(e.name||e)}}
+let lock;export async function awake(){try{lock=await navigator.wakeLock.request('screen');return true}catch(e){addEventListener('pointerup',()=>navigator.wakeLock?.request('screen').then(l=>{lock=l;note('awake after a tap',{ok:true})},e=>note('awake after a tap',{ok:String(e.name)})),{once:true});return String(e.name||e)}}

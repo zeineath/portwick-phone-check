@@ -32,7 +32,7 @@ const app=[
  ['top done','9. The top and bottom of the screen','Is anything blurred or covered?',[['top.html','Look at the edges']]],
  ['edges done','10. Edge swipes again','The same six swipes, now from the home screen.',[['edges.html','Start edge swipes']]],
  ['sound done','11. Sound again','The same sound check, now from the home screen.',[['sound.html','Start sound check']]],
- ['run restored','12. Close it in the middle of a Run','Sail for half a minute, close this app completely, and open it again.',[['sail/','Set sail']]],
+ ['run restored','12. Leave in the middle of a Run','Sail until Sunken are close. Keep holding the stick, and swipe home with another finger. Come back and sail on. Do that twice. Then close this app completely, and open it again.',[['sail/','Set sail']]],
  ['x','13. Last of all','Send the results below. Then delete the icon from the home screen, add it again from Safari, and open it. The line at the top says whether your data survived. Send that too.',[]]];
 function draw(){$('list').innerHTML=`<h2>${installed?'From the home screen':'In Safari'}</h2>`+(installed?app:tab).map(([k,h,p,b])=>`<div class="card ${did(k)?'done':''}"><h3>${h}</h3><p>${p}</p>${b.map(([u,t])=>u==='q'?`<button class="q" id="zoomed">${t}</button>`:`<a class="b" href="${u}">${t}</a>`).join('')}</div>`).join('');$('list').style.cssText='display:grid;gap:12px';
   if($('zoomed'))$('zoomed').onclick=()=>{note('zoom',{zoom:zoom(),w:innerWidth});draw();state()};
