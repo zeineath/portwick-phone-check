@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Portwick phone check</h1>
+<h1>Portwick phone check <small>v3</small></h1>
 <p id="state" class="dull">Checking…</p>
 <div id="list"></div>
 <div class="card"><h3>Send the results</h3><p>Do this on your home Wi-Fi. It opens a page on your computer. Then come back here.</p><a class="b" id="send">Send to the computer</a><button class="q" id="copy">Copy the results instead</button><details><summary>Show the results</summary><pre id="raw"></pre></details></div>
@@ -47,6 +47,8 @@ async function open(){const l=change(l=>l.opens++);net=await probe();if('service
   note('open',{app:installed,sharesTab:installed&&l.env==='tab',n:l.opens,net,stored,kept,w:innerWidth,h:innerHeight,scr:screen.width+'x'+screen.height,dpr:devicePixelRatio,ins:insets(),ua:navigator.userAgent.match(/(OS [\d_]+|Version\/[\d.]+|Chrome\/\d+)/g)});if(!net)note('opened offline');
   state();draw();
   if('serviceWorker'in navigator)try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;if(!stored){stored=true;note('stored for offline')}state();draw()}catch(e){note('sw failed',{e:String(e)});state()}}
+// A new version takes over in the background, so show it at once. Not on the very first visit.
+if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
 addEventListener('pageshow',e=>{if(e.persisted){const s=JSON.parse(localStorage.edge||'null');note('back to list',{kept:true,edge:s?.i});state();draw()}});
 open();
 </script>
