@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a38">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1 id="h"></h1><p id="p"></p><p id="st" class="dull"></p><div id="b" style="display:grid;gap:9px"></div><a href="./" class="b q">Back to the list</a>
+<script type="module">
+import {note,installed} from './log.js';
+const $=id=>document.getElementById(id);let ctx,step=0,stage=0,seen=[];
+function make(){ctx?.close().catch(()=>{});ctx=new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain();o.frequency.value=440;g.gain.value=.12;l.type='square';l.frequency.value=2;lg.gain.value=.12;l.connect(lg).connect(g.gain);o.connect(g).connect(ctx.destination);o.start();l.start();ctx.onstatechange=()=>{seen.push(ctx.state);show()}}
+const show=()=>$('st').textContent=ctx?`Sound is “${ctx.state}”`:'';
+// [name, words, kind]. back: did it return by itself, after a tap, or only when rebuilt? ask: one plain question.
+const STEPS=[['start','Turn silent mode off and the volume up. Tap Start: you should hear beeps.','start'],
+ ['lock','Lock the phone, wait 5 seconds, unlock it and come back here.','back'],
+ ['app switch','Go to the home screen, open another app for 5 seconds, then come back here.','back'],
+ ['call','Have someone call you and answer it for a moment, then come back here. No one around? Skip it, or set a timer for a few seconds and stop it when it rings.','back'],
+ ['silent mode','Turn silent mode on. Can you still hear the beeps?','ask','Still beeping','Silent'],
+ ['music','Turn silent mode off. Play some music in another app and come back here. Tap Resume. Do both play?','ask','Both play','Only one']];
+const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;$('b').append(b)};
+const next=(r)=>{note('sound: '+STEPS[step][0],{app:installed,r,state:ctx?.state,seen});seen=[];stage=0;step++;if(step>=STEPS.length){note('sound done');ctx.close();location.replace('./')}else draw()};
+function draw(){const [n,p,k,yes,no]=STEPS[step];$('h').textContent=`${step+1} of ${STEPS.length}: ${n}`;$('p').textContent=stage===1?'Tap Resume. Do the beeps come back?':stage===2?'Tap Rebuild. Do the beeps come back?':p;$('b').innerHTML='';show();
+  const resume=()=>{ctx.resume().then(show,e=>{seen.push(String(e.name));show()})};
+  if(k==='start'){btn('Start',()=>{make();ctx.resume();show()});btn('I hear beeps',()=>ctx&&next('heard'),'q');btn('Nothing',()=>ctx&&next('silent'),'q')}
+  if(k==='back'){if(!stage){btn('It beeps again by itself',()=>next('by itself'),'q');btn('It is silent',()=>{stage=1;draw()},'q')}else if(stage===1){btn('Resume',resume);btn('Beeps are back',()=>next('after a tap'),'q');btn('Still silent',()=>{stage=2;draw()},'q')}else{btn('Rebuild',()=>{make();ctx.resume()});btn('Beeps are back',()=>next('only when rebuilt'),'q');btn('Still silent',()=>next('never'),'q')}btn('Skip this one',()=>next('skipped'),'q')}
+  if(k==='ask'){btn('Resume',resume);btn(yes,()=>next(yes),'q');btn(no,()=>next(no),'q')}}
+document.addEventListener('visibilitychange',()=>{seen.push(document.hidden?'hidden':'shown');show()});
+draw();
+</script>
+</body></html>

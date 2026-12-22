@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portwick check: Voyage</title>
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../three/three.module.js"}}</script><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="../manifest.json">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flash"></div><div id="marks"></div>
+<div id="stick" hidden></div><div id="knob" hidden></div>
+<div id="hud"></div><button id="fire" class="volley" aria-label="Volley" hidden></button><div id="hint" role="status"></div><div id="toast" role="status"></div>
+<main id="screen" hidden></main>
+<div id="turn"><b>Turn your phone upright</b>The sea waits until you do.</div>
+<button id="tab" hidden></button><div id="clock" style="position:fixed;left:14px;top:calc(env(safe-area-inset-top) + 14px);font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 3px #000"></div>
+<div id="proto" hidden></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

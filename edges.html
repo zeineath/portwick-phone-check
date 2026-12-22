@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edge swipes</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a38">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style>html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pad{position:fixed;inset:0;touch-action:none;display:grid;place-content:center;gap:14px;padding:0 44px;text-align:center}#arrow{font-size:64px;line-height:1}#next{position:relative;z-index:1}
+#bar{position:fixed;left:44px;right:44px;bottom:calc(env(safe-area-inset-bottom) + 90px)}</style>
+<div id="pad"><div id="arrow"></div><h1 id="h"></h1><p id="p"></p><p id="n" class="dull"></p></div>
+<div id="bar"><button id="next">Done twice, next</button></div>
+<script type="module">
+import {note,installed} from './log.js';
+const $=id=>document.getElementById(id);
+const STEPS=[['→','Left edge','Start with your thumb right at the left edge and drag to the middle. Do it twice.'],
+ ['→','Left edge, blocked','The same again. This time the page tries to block the phone’s own swipe. Do it twice.',1],
+ ['←','Right edge','Start right at the right edge and drag to the middle. Do it twice.'],
+ ['↔','Off the sides','Start in the middle, drag off the left edge, back, and off the right edge without lifting. Do it twice.'],
+ ['↓','Off the bottom','Start in the middle and drag down off the bottom of the screen. Do it twice.'],
+ ['↑','Up from the bottom','Start just above the very bottom and flick up, as a fast thumb might in play. If the phone goes home, come back here. Do it twice.']];
+let s=JSON.parse(localStorage.edge||'null');if(!s||s.i>=STEPS.length)s={i:0,c:null};
+const fresh=()=>({down:0,up:0,cut:0,hid:0,left:0,starts:[],ends:[]});s.c??=fresh();const keep=()=>localStorage.edge=JSON.stringify(s);keep();
+const draw=()=>{const [a,h,p]=STEPS[s.i],c=s.c;$('arrow').textContent=a;$('h').textContent=`${s.i+1} of ${STEPS.length}: ${h}`;$('p').textContent=p;$('n').textContent=`Touches felt ${c.down}. Ended normally ${c.up}. Cut off by the phone ${c.cut}. Left the page ${Math.max(c.hid,c.left)}.`};
+const pad=$('pad'),at=e=>[Math.round(e.clientX),Math.round(e.clientY)];
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);s.c.down++;s.c.starts.push(at(e));keep();draw()});
+for(const [n,k] of [['pointerup','up'],['pointercancel','cut']])pad.addEventListener(n,e=>{s.c[k]++;s.c.ends.push([k,...at(e)]);keep();draw()});
+document.addEventListener('touchstart',e=>{if(STEPS[s.i][3]&&!e.target.closest('button'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)s.c.hid++;keep();draw()});
+addEventListener('pagehide',()=>{if(s.i<STEPS.length){s.c.left++;keep()}});
+addEventListener('pageshow',e=>{if(e.persisted){s=JSON.parse(localStorage.edge);draw()}});
+$('next').onclick=()=>{note('edge: '+STEPS[s.i][1],{app:installed,...s.c});s.i++;s.c=fresh();keep();if(s.i>=STEPS.length){note('edges done');location.replace('./')}else draw()};
+draw();
+</script>
+</body></html>

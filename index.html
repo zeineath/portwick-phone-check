@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portwick phone check</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a38">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Portwick phone check</h1>
+<p id="state" class="dull">Checking…</p>
+<div id="list"></div>
+<div class="card"><h3>Send the results</h3><p>Do this on your home Wi-Fi. It opens a page on your computer. Then come back here.</p><a class="b" id="send">Send to the computer</a><button class="q" id="copy">Copy the results instead</button><details><summary>Show the results</summary><pre id="raw"></pre></details></div>
+<script type="module">
+import {installed,getLog,change,note,did,zoom,insets} from './log.js';
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search);
+if(q.get('pc'))localStorage.pcaddr=q.get('pc');
+const tab=[
+ ['zoom','1. Normal zoom','Everything here should be at 100%. If the line at the top says otherwise, tap the page menu at the left of the address bar and set the zoom to 100%.',[['q','I have set it']]],
+ ['edges done','2. Edge swipes','Six short swipes at the edges of the screen. If one throws you out of the page, come back and carry on.',[['edges.html','Start edge swipes']]],
+ ['sound done','3. Sound','Does sound come back after a lock, an app switch and a call? About 3 minutes.',[['sound.html','Start sound check']]],
+ ['voyage done','4. A 5-minute Voyage','Sail for 5 minutes as you normally would. If you can, do it outdoors in daylight. You cannot sink. Somewhere in the middle, while holding the stick with Sunken close by: swipe home and come back once.',[['sail/','Set sail']]],
+ ['run restored','5. Close it in the middle of a Run','Sail for half a minute, then close Safari completely: swipe up, hold, and flick Safari away. Open Safari again and look for “Sail on”.',[['sail/','Set sail']]],
+ ['speed done','6. Speed, 5 minutes','First check that Low Power Mode is off. Start it, put the phone down, and leave it alone.',[['speed/','Open speed test']]],
+ ['x','7. Put it on the home screen','Send the results below first. Then: Share, Add to Home Screen, Add. Before opening the new icon, turn on Airplane Mode, with Wi-Fi off too. Open the icon and see whether anything appears. Then turn Airplane Mode off, open it again, and carry on there.',[]]];
+const app=[
+ ['opened offline','8. Open with no internet','When the line at the top says “stored for offline”, close this app completely, turn on Airplane Mode with Wi-Fi off, and open the icon again. Try the Voyage too. Then turn Airplane Mode off.',[['sail/','Set sail']]],
+ ['top done','9. The top and bottom of the screen','Is anything blurred or covered?',[['top.html','Look at the edges']]],
+ ['edges done','10. Edge swipes again','The same six swipes, now from the home screen.',[['edges.html','Start edge swipes']]],
+ ['sound done','11. Sound again','The same sound check, now from the home screen.',[['sound.html','Start sound check']]],
+ ['run restored','12. Close it in the middle of a Run','Sail for half a minute, close this app completely, and open it again.',[['sail/','Set sail']]],
+ ['x','13. Last of all','Send the results below. Then delete the icon from the home screen, add it again from Safari, and open it. The line at the top says whether your data survived. Send that too.',[]]];
+function draw(){$('list').innerHTML=`<h2>${installed?'From the home screen':'In Safari'}</h2>`+(installed?app:tab).map(([k,h,p,b])=>`<div class="card ${did(k)?'done':''}"><h3>${h}</h3><p>${p}</p>${b.map(([u,t])=>u==='q'?`<button class="q" id="zoomed">${t}</button>`:`<a class="b" href="${u}">${t}</a>`).join('')}</div>`).join('');$('list').style.cssText='display:grid;gap:12px';
+  if($('zoomed'))$('zoomed').onclick=()=>{note('zoom',{zoom:zoom(),w:innerWidth});draw();state()};
+  const l=getLog(),d=JSON.stringify(l);$('raw').textContent=d;const pc=localStorage.pcaddr;$('send').href=pc?`http://${pc}/r?d=${encodeURIComponent(d)}`:'#'}
+$('send').onclick=e=>{if(!localStorage.pcaddr){e.preventDefault();const a=prompt('Computer address, as given in the chat');if(a){localStorage.pcaddr=a.trim();draw()}}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('raw').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Could not copy: use Show the results'}};
+let net='?',stored=false,kept='?';
+function state(){const l=getLog();$('state').innerHTML=[installed?'<b>Home-screen app</b>':'<b>Safari tab</b>',`zoom ${zoom()}%`,`${stored?'stored for offline':'not stored for offline yet'}`,net?'online':'<b>no internet</b>',l.opens>1?`data kept, opened ${l.opens} times (${l.id})`:`<b>first time here, no earlier data</b> (${l.id})`,kept===true?'storage protected':'storage not protected'].join(' · ')}
+const probe=()=>fetch('probe.txt?'+Date.now(),{cache:'no-store'}).then(()=>true,()=>false);
+async function open(){const l=change(l=>l.opens++);net=await probe();if('serviceWorker'in navigator){stored=!!navigator.serviceWorker.controller||!!(await navigator.serviceWorker.getRegistration())?.active}
+  try{kept=await navigator.storage.persist()}catch{kept='none'}
+  note('open',{app:installed,sharesTab:installed&&l.env==='tab',n:l.opens,net,stored,kept,w:innerWidth,h:innerHeight,scr:screen.width+'x'+screen.height,dpr:devicePixelRatio,ins:insets(),ua:navigator.userAgent.match(/(OS [\d_]+|Version\/[\d.]+|Chrome\/\d+)/g)});if(!net)note('opened offline');
+  state();draw();
+  if('serviceWorker'in navigator)try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;if(!stored){stored=true;note('stored for offline')}state();draw()}catch(e){note('sw failed',{e:String(e)});state()}}
+addEventListener('pageshow',e=>{if(e.persisted){const s=JSON.parse(localStorage.edge||'null');note('back to list',{kept:true,edge:s?.i});state();draw()}});
+open();
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top and bottom</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a38">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style>html,body{height:100%;overflow:hidden;padding:0}#t,#u{position:fixed;left:0;right:0}#t{top:0}#u{bottom:0}
+.r{height:12px;font:700 11px/12px system-ui;padding:0 24px;display:flex;justify-content:space-between;color:#111;background:#fff}.r:nth-child(even){background:#111;color:#fff}
+#m{position:fixed;inset:180px 24px auto;display:grid;gap:12px}</style>
+<div id="t"></div><div id="u"></div>
+<div id="m"><h1 id="h">Top of the screen</h1><p id="p">The stripes are numbered from the edge of the screen inwards. Which is the first number at the <b>top</b> that is completely sharp and not covered?</p><input id="v" inputmode="numeric" aria-label="Number" style="font-size:24px;padding:10px;border-radius:10px;border:0;width:100%"><button id="ok">Next</button></div>
+<script type="module">
+import {note,insets,installed} from './log.js';
+const $=id=>document.getElementById(id);for(const id of ['t','u'])for(let i=0;i<12;i++){const n=id==='t'?i:11-i,d=document.createElement('div');d.className='r';d.innerHTML=`<span>${n}</span><span>${n}</span><span>${n}</span>`;$(id).append(d)}
+let top;$('ok').onclick=()=>{const v=$('v').value.trim();if(!v)return;if(top===undefined){top=v;$('v').value='';$('h').textContent='Bottom of the screen';$('p').innerHTML='And the first number at the <b>bottom</b> that is completely sharp and not covered?'}else{note('top done',{app:installed,topRow:top,bottomRow:v,rowHeight:12,ins:insets(),h:innerHeight,scr:screen.height});location.replace('./')}};
+</script>
+</body></html>
